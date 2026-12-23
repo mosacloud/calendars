@@ -3,17 +3,24 @@
 
 $tablet: map.get($themes, "default", "globals", "breakpoints", "tablet");
 
-// Keep the header (logo, settings button, user menu) on top of modal
-// backdrops so users can always log out / change settings — for example,
-// the onboarding modal that blocks the rest of the UI when no calendar
-// has been created yet. Cunningham's modal backdrop uses z-index: 1000
-// (see styles/globals.scss). The header is rendered inside
-// .c__main-layout__header which is position:fixed and forms its own
-// stacking context, so the z-index must go on that wrapper — bumping
-// .c__header alone has no effect because it's already on top within
-// its parent's stacking context.
+// Keep the header above modal backdrops (z-index 1000, see globals.scss) so
+// users can always log out, e.g. in the onboarding modal. The z-index must be
+// on this wrapper: it forms the stacking context, .c__header alone has no
+// effect. position: relative anchors the dim overlay below.
 .c__main-layout__header {
+  position: relative;
   z-index: 1100;
+}
+
+// Being above the backdrop, the header must dim itself along with the page.
+// pointer-events: none keeps its buttons clickable.
+body:has(.c__modal__backdrop) .c__main-layout__header::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: var(--c--components--modal--backdrop-color);
+  pointer-events: none;
+  animation: backdrop-fade-in 0.2s ease-out forwards;
 }
 
 @media (max-width: $tablet) {
