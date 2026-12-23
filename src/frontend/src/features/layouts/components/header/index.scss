@@ -12,15 +12,20 @@ $tablet: map.get($themes, "default", "globals", "breakpoints", "tablet");
   z-index: 1100;
 }
 
-// Being above the backdrop, the header must dim itself along with the page.
-// pointer-events: none keeps its buttons clickable.
+// Being above the backdrop, the header must dim and block clicks along with
+// the page.
 body:has(.c__modal__backdrop) .c__main-layout__header::after {
   content: "";
   position: absolute;
   inset: 0;
   background-color: var(--c--components--modal--backdrop-color);
-  pointer-events: none;
   animation: backdrop-fade-in 0.2s ease-out forwards;
+}
+
+// A modal without close button (onboarding) is the only way out for a user
+// who cannot continue, so the header (log out) stays usable.
+body:has(.c__modal__backdrop):not(:has(.c__modal__close)) .c__main-layout__header::after {
+  pointer-events: none;
 }
 
 @media (max-width: $tablet) {
